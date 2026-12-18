@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#567542">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trip Journal">
+<title>Trip Journal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(fonts/montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(fonts/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2")}
+:root{
+  --cream:#fcf8f3;--sand:#f1eadb;--line:#dcd3bf;--gold:#7a6222;--gold2:#8d722b;
+  --olive:#567542;--deep:#40461c;--ink:#2f3318;--soft:#6b6d52;--white:#fff;
+  --sans:Montserrat,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --script:Caveat,"Kaiti SC","STKaiti","KaiTi",cursive;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font-family:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* top bar, like the Journey Within header */
+.bar{position:sticky;top:0;z-index:5;background:var(--olive);color:#fff;padding:calc(10px + var(--top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:0 0 auto}
+.brand b{font:600 26px/1 var(--script);letter-spacing:.01em;white-space:nowrap}
+.brand span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.pillw{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.sync{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,255,255,.16);padding:6px 12px;font-size:12px;font-weight:700;border:0;color:#fff;cursor:pointer;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:#cfe3b8;display:inline-block}
+.sync.wait i{background:#f2c879}
+
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px calc(130px + var(--bot))}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px}
+.kicker::before{content:"";width:28px;height:2px;background:var(--gold2);flex:0 0 auto}
+h1{font-weight:500;font-size:30px;line-height:1.2;color:var(--deep);margin:0 0 6px}
+h2{font-weight:500;font-size:24px;line-height:1.25;color:var(--deep);margin:0 0 4px}
+.lead{color:var(--soft);margin:0 0 18px}
+.script{font:600 34px/1 var(--script);color:var(--gold)}
+.leaf{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0 22px}
+.leaf::before,.leaf::after{content:"";height:1.5px;background:var(--gold2);opacity:.6;flex:1;max-width:120px}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.band{background:var(--sand);border-radius:22px;padding:22px 18px;margin:8px 0 0}
+
+/* lock */
+.lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:calc(30px + var(--top)) 22px calc(30px + var(--bot))}
+.lock .kicker{justify-content:center}
+.lock .kicker::after{content:"";width:28px;height:2px;background:var(--gold2)}
+.dots{display:flex;gap:14px;justify-content:center;margin:26px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--olive);display:block;transition:background .15s}
+.dots i.on{background:var(--olive)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lockmsg{min-height:22px;font-size:14px;color:var(--soft)}
+.lockmsg.err{color:#a33a1f}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center;margin-top:14px}
+.pad button{height:76px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:28px;font-weight:500;color:var(--deep);cursor:pointer}
+.pad button:active{background:var(--sand)}
+.pad button.ghost{border:0;background:transparent;font-size:15px;font-weight:700;color:var(--olive)}
+
+/* who */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.chip:active{border-color:var(--olive);box-shadow:0 4px 14px rgba(64,70,28,.12)}
+.av{width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;background:var(--olive)}
+.chip .av{color:#fff;font-size:19px}
+.chip b{display:block;font-size:18px;color:var(--deep);line-height:1.2}
+.chip span{font-size:13px;color:var(--soft)}
+.other{display:flex;gap:8px;margin-top:14px}
+.other input{flex:1}
+
+/* inputs */
+label.q{display:block;font-weight:700;color:var(--deep);margin:0 0 2px}
+.hint{color:var(--soft);font-size:13px;margin:0 0 8px}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:16px/1.5 var(--sans);background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(86,117,66,.14)}
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--olive);background:var(--olive);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.btn.ol{background:transparent;color:var(--olive)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.55}
+
+/* journal */
+.me{display:flex;align-items:center;gap:12px}
+.me .av{width:42px;height:42px;font-size:17px;flex:0 0 42px}
+.me div{flex:1;min-width:0}
+.me b{font-size:18px;color:var(--deep)}
+.me small{display:block;color:var(--soft);font-size:13px}
+.link{background:none;border:0;color:var(--olive);font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
+.prog{height:6px;background:var(--sand);border-radius:99px;margin:14px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .3s}
+.ptext{font-size:13px;color:var(--soft)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;min-width:64px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;position:relative;text-align:center}
+.days button b{display:block;font-size:15px;color:var(--deep);line-height:1.2}
+.days button span{font-size:11px;color:var(--soft)}
+.days button.on{background:var(--olive);border-color:var(--olive)}
+.days button.on b,.days button.on span{color:#fff}
+.days button.done::after{content:"✓";position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--gold2);color:#fff;font-size:11px;line-height:18px}
+.plan{list-style:none;padding:0;margin:12px 0 0}
+.plan li{position:relative;padding-left:24px;margin:7px 0;font-size:15px}
+.plan li::before{content:"";position:absolute;left:2px;top:7px;width:11px;height:11px;border-radius:0 70% 0 70%;background:var(--olive);transform:rotate(0deg)}
+.spot{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px dashed var(--gold2);border-radius:16px;padding:12px 14px;margin-top:16px;cursor:pointer}
+.spot input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--olive);flex:0 0 auto}
+.spot b{font:600 22px/1 var(--script);color:var(--gold)}
+.sec{display:flex;align-items:baseline;gap:10px;margin:30px 0 4px}
+.sec .script{font-size:38px}
+.sec span{color:var(--soft);font-size:14px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.moods button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:8px 2px;cursor:pointer}
+.moods button em{display:block;font-style:normal;font-size:26px;line-height:1.25}
+.moods button span{font-size:11px;color:var(--soft)}
+.moods button.on{border-color:var(--olive);background:#eef3e8;box-shadow:inset 0 0 0 1px var(--olive)}
+.stars{display:flex;align-items:center;gap:4px;margin-top:8px}
+.stars button{background:none;border:0;font-size:30px;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.stars button.on{color:var(--gold2)}
+.stars small{color:var(--soft);margin-left:6px}
+.think{background:var(--sand);border-radius:16px;padding:14px 16px;margin:6px 0 10px}
+.think .script{font-size:26px;display:block;margin-bottom:4px}
+.think p{margin:0;color:var(--deep);font-weight:500}
+.ren{font:600 30px/1 var(--script);color:var(--gold);margin-right:4px}
+
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:14px 16px calc(14px + var(--bot));background:linear-gradient(rgba(252,248,243,0),var(--cream) 34%)}
+.savebar .in{max-width:560px;margin:0 auto}
+.status{text-align:center;font-size:13px;color:var(--soft);margin-top:6px;min-height:18px}
+.status.err{color:#a33a1f}
+.fam .e{border-top:1px solid var(--line);padding:12px 0}
+.fam .e:first-of-type{border-top:0;padding-top:4px}
+.fam .n{font-weight:700;color:var(--deep)}
+.fam p{margin:6px 0 0;font-size:15px}
+.fam p b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.toast{position:fixed;left:50%;top:calc(70px + var(--top));transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:opacity .3s;white-space:nowrap}
+.install{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+
+<!-- Passcode screen -->
+<section id="lock" class="lock">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32C8 16 20 8 34 6c-1 14-9 26-26 26z" fill="#567542"/><path d="M9 31C16 23 23 16 31 9" stroke="#fcf8f3" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  <div class="kicker" style="margin-top:16px">Our family journey</div>
+  <div class="script" style="font-size:48px;color:var(--deep)">Trip Journal</div>
+  <div class="lead" style="margin-top:6px">Enter the family passcode</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="lockmsg" id="lockMsg"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="bar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32C8 16 20 8 34 6c-1 14-9 26-26 26z" fill="#fff"/><path d="M9 31C16 23 23 16 31 9" stroke="#567542" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Trip Journal</b><br><span id="barSub">旅行日记</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="sync" id="syncChip" onclick="syncNow(true)"><i></i><span id="syncText">Saved</span></button>
+      <button class="pillw" onclick="lockApp()">Lock</button>
+    </div>
+  </header>
+
+  <!-- Who is writing -->
+  <main class="wrap" id="whoScreen">
+    <div class="kicker">Who is writing today</div>
+    <h1>今天谁来写？</h1>
+    <p class="lead" id="tripLine"></p>
+    <div class="who" id="whoBtns"></div>
+    <div class="card" style="margin-top:18px">
+      <label class="q" for="otherName">Someone else?</label>
+      <div class="hint">Type your name, and you will find your journal here next time.</div>
+      <div class="other"><input type="text" id="otherName" maxlength="30" placeholder="Your name"><button class="btn" onclick="pickOther()">Go</button></div>
+    </div>
+    <div class="install" id="installHint"></div>
+  </main>
+
+  <!-- Journal -->
+  <main class="wrap hidden" id="journal">
+    <div class="card" style="margin-top:0">
+      <div class="me"><div class="av" id="meAv"></div><div><b id="meName"></b><small>is writing</small></div><button class="link" onclick="changeName()">Change</button></div>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="ptext" id="progText"></div>
+    </div>
+
+    <div class="days" id="dayBtns"></div>
+
+    <div class="band" id="dayHead"></div>
+
+    <div class="sec"><span class="script">Restore</span><span>How I feel today</span></div>
+    <div class="card">
+      <div class="field"><label class="q">How do I feel today?</label><div class="moods" id="moods"></div></div>
+      <div class="field"><label class="q" for="threeWords">My day in 3 words</label><input type="text" id="threeWords" maxlength="60" placeholder="e.g. sunny, yummy, tiring"></div>
+      <div class="field"><label class="q" for="bestMoment">The best moment of my day</label><div class="hint">What happened, who was there, and why it felt good.</div><textarea id="bestMoment"></textarea></div>
+      <div class="field"><label class="q" for="grateful">One thing I am grateful for today</label><input type="text" id="grateful" maxlength="200"></div>
+    </div>
+
+    <div class="sec"><span class="script">Reveal</span><span>What I discovered</span></div>
+    <div class="card">
+      <div class="field"><label class="q" for="learned">Something new I saw or learned</label><div class="hint" id="learnedHint"></div><textarea id="learned"></textarea></div>
+      <div class="field"><label class="q" for="food">Food I tried today</label><input type="text" id="food" maxlength="120" placeholder="Name it, and say what it tasted like"><div class="stars" id="yum"></div></div>
+      <div class="field"><label class="q" for="chineseWord">A Chinese word or phrase I picked up <small style="font-weight:400;color:var(--soft)">(optional)</small></label><input type="text" id="chineseWord" maxlength="80" placeholder="e.g. 镬耳屋 – wok-ear house"></div>
+      <div class="field">
+        <label class="q" for="answer">Today's thinking question</label>
+        <div class="think"><span class="script">Think about it · 想一想</span><p id="questionText"></p></div>
+        <div class="hint" id="questionHint"></div>
+        <textarea id="answer" style="min-height:130px"></textarea>
+      </div>
+    </div>
+
+    <div class="sec"><span class="script">Relate</span><span>Kindness and family</span></div>
+    <div class="card">
+      <div class="field"><label class="q" for="ren"><span class="ren">仁</span> moment</label><div class="hint">A kind thing I did for someone today, or something kind someone did for me. Family counts too!</div><textarea id="ren"></textarea></div>
+      <button class="btn ol full" onclick="showFamily()">See what the family wrote today</button>
+      <div class="fam hidden" id="famBox" style="margin-top:16px"></div>
+    </div>
+  </main>
+
+  <div class="savebar hidden" id="saveBar"><div class="in">
+    <button class="btn full" id="saveBtn" onclick="save()">Save my journal</button>
+    <div class="status" id="status"></div>
+  </div></div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
