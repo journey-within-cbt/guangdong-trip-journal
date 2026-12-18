@@ -1,5 +1,5 @@
 /* Keeps the whole journal on the phone so it opens without the internet. */
-var CACHE = 'trip-journal-v1';
+var CACHE = 'trip-journal-v2';
 var FILES = ['./', 'index.html', 'app.js', 'data.enc.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/montserrat-latin-400-normal.woff2', 'fonts/montserrat-latin-500-normal.woff2',

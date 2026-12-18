@@ -92,8 +92,14 @@ function tryRemembered(){
     return crypto.subtle.importKey('raw', unb64(k), 'AES-GCM', true, ['decrypt'])
       .then(function(key){ return decryptWith(key, b); })
       .then(function(data){ TOKEN = t; start(data); return true; })
-      .catch(function(){ ls('key', null); return false; });
+      .catch(function(){ ls('key', null); ls('token', null); ls('changed', '1'); return false; });
   });
+}
+// The sheet refused this phone's passcode: it has been changed. Unsent entries stay in the outbox.
+function passcodeChanged(){
+  saveDraftNow();
+  ls('key', null); ls('token', null); ls('changed', '1');
+  location.reload();
 }
 window.lockApp = function(){
   saveDraftNow();
@@ -299,7 +305,12 @@ function post(body, ms){
   body.token = TOKEN;
   return fetch(D.endpoint, { method:'POST', body: JSON.stringify(body), redirect:'follow', signal: ctl ? ctl.signal : undefined })
     .then(function(r){ return r.json(); })
-    .then(function(j){ clearTimeout(timer); if (!j.ok) throw new Error(j.error || 'failed'); return j; },
+    .then(function(j){
+      clearTimeout(timer);
+      if (!j.ok && j.error === 'not allowed') { passcodeChanged(); throw new Error('locked'); }
+      if (!j.ok) throw new Error(j.error || 'failed');
+      return j;
+    },
           function(err){ clearTimeout(timer); throw err; });
 }
 window.syncNow = function(manual){
@@ -390,5 +401,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 buildPad();
-tryRemembered().then(function(ok){ if (!ok) { $('lock').classList.remove('hidden'); } });
+tryRemembered().then(function(ok){
+  if (ok) return;
+  $('lock').classList.remove('hidden');
+  if (ls('changed')) { $('lockMsg').textContent = 'The family passcode has changed. Please enter the new one.'; ls('changed', null); }
+});
 })();
